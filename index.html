@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Etsy产品标签SEO分析器 · 手工艺品搜索优化工具</title>
+    <meta name="description" content="为Etsy卖家提供数据驱动的标签与标题SEO分析。优化产品标签组合，提升搜索排名，增加自然流量。适用于手工艺品创作者。">
+    <meta name="keywords" content="Etsy SEO, 产品标签优化, 标题分析, 搜索排名, 手工艺品SEO, Etsy卖家工具">
+    <meta name="author" content="EtsySEO工具">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Etsy产品标签SEO分析器">
+    <meta property="og:description" content="智能分析你的Etsy标签与标题，提供优化建议，帮助手工艺品获得更多曝光。">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <link rel="canonical" href="https://etsyseo.example.com">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f9f6f2;
+            color: #2d2a24;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 820px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+            color: #1e1b17;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .subhead {
+            font-size: 1rem;
+            color: #6b5f53;
+            margin-bottom: 24px;
+            border-left: 4px solid #d9b382;
+            padding-left: 14px;
+            background: #fcf9f5;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.5;
+        }
+        .tool-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .card {
+            background: #fefcf9;
+            border-radius: 20px;
+            padding: 18px 16px;
+            border: 1px solid #ede7df;
+            transition: box-shadow 0.15s;
+        }
+        .card-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+            color: #3f352c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        label {
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: block;
+            margin: 12px 0 4px;
+            color: #3f352c;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d9cfc3;
+            border-radius: 18px;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+            resize: vertical;
+        }
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #b48c5c;
+            box-shadow: 0 0 0 3px rgba(180, 140, 92, 0.15);
+        }
+        .tag-hint {
+            font-size: 0.85rem;
+            color: #7a6b5c;
+            margin-top: 4px;
+        }
+        .btn {
+            background: #2d2a24;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .btn:hover {
+            background: #1f1c18;
+            transform: scale(0.98);
+        }
+        .btn.secondary {
+            background: #e7ddd2;
+            color: #2d2a24;
+        }
+        .btn.secondary:hover {
+            background: #dbcebf;
+        }
+        .result-area {
+            margin-top: 20px;
+            background: #f3efe9;
+            border-radius: 20px;
+            padding: 16px;
+            min-height: 60px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border: 1px solid #e3d9ce;
+        }
+        .badge {
+            background: #d9b382;
+            color: #1e1b17;
+            border-radius: 40px;
+            padding: 2px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .stat-item {
+            background: white;
+            border-radius: 16px;
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid #e7ddd2;
+        }
+        .stat-number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2d2a24;
+            line-height: 1.2;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6b5f53;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .ad-placeholder {
+            background: #f3efe9;
+            border-radius: 20px;
+            padding: 16px 14px;
+            text-align: center;
+            border: 1px dashed #cbb9a6;
+            color: #6b5f53;
+            font-size: 0.9rem;
+            margin: 20px 0 8px;
+        }
+        .affiliate-section {
+            background: #fcf9f5;
+            border-radius: 20px;
+            padding: 16px 18px;
+            border: 1px solid #e7ddd2;
+            margin: 20px 0 8px;
+        }
+        .affiliate-section h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #3f352c;
+        }
+        .affiliate-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        .affiliate-section li {
+            padding: 6px 0;
+            border-bottom: 1px solid #ede7df;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .affiliate-section li:last-child {
+            border-bottom: none;
+        }
+        .affiliate-section a {
+            color: #8a6f4b;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+        .privacy-note {
+            font-size: 0.75rem;
+            color: #8c7d6b;
+            background: #f3efe9;
+            padding: 10px 14px;
+            border-radius: 40px;
+            margin-top: 24px;
+            text-align: center;
+            border: 1px solid #e3d9ce;
+        }
+        .footer-meta {
+            margin-top: 12px;
+            text-align: center;
+            color: #7a6b5c;
+            font-size: 0.8rem;
+        }
+        .inline-tip {
+            background: #f0ebe4;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            color: #3f352c;
+            margin: 8px 0;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 16px; }
+            h1 { font-size: 1.6rem; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <span>🏷️ Etsy标签SEO分析器</span>
+                <span class="badge">免费</span>
+            </h1>
+            <div class="subhead">
+                🔍 分析你的产品标签与标题，获取数据驱动的SEO优化建议 · 专为手工艺品卖家打造
+            </div>
+        </header>
+
+        <div class="tool-grid">
+            <!-- 核心工具区域 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>📋 输入产品信息</span>
+                </div>
+                <label for="productTitle">产品标题 (Title)</label>
+                <input type="text" id="productTitle" placeholder="例如：Handmade Wool Beanie, Warm Winter Hat, Unisex Knit Cap" value="Handmade Wool Beanie, Warm Winter Hat, Unisex Knit Cap">
+                
+                <label for="productTags">产品标签 (每行一个，最多13个)</label>
+                <textarea id="productTags" rows="6" placeholder="例如：&#10;wool beanie&#10;winter hat&#10;handmade knit&#10;unisex cap&#10;gift for him">wool beanie
+winter hat
+handmade knit
+unisex cap
+gift for him
+cozy hat
+organic wool
+beanie for women
+stocking stuffer
+cold weather
+knit cap
+artisan hat
+christmas gift</textarea>
+                <div class="tag-hint">✨ 推荐使用2-3个单词的长尾标签，每行一个。最多13个标签。</div>
+                
+                <div class="flex-row">
+                    <button class="btn" id="analyzeBtn">🚀 分析SEO</button>
+                    <button class="btn secondary" id="clearBtn">↺ 重置示例</button>
+                </div>
+            </div>
+
+            <!-- 分析结果展示 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>📊 SEO分析报告</span>
+                    <span class="badge" style="background: #b48c5c; color: white;">实时</span>
+                </div>
+                <div id="resultDisplay" class="result-area">
+                    点击“分析SEO”获取标签和标题的优化建议。
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="stat-grid" id="statsGrid">
+                    <div class="stat-item"><div class="stat-number" id="tagCount">0</div><div class="stat-label">标签数</div></div>
+                    <div class="stat-item"><div class="stat-number" id="titleWords">0</div><div class="stat-label">标题词数</div></div>
+                    <div class="stat-item"><div class="stat-number" id="overlapScore">0%</div><div class="stat-label">标签-标题重叠</div></div>
+                    <div class="stat-item"><div class="stat-number" id="avgTagLen">0</div><div class="stat-label">平均标签词数</div></div>
+                </div>
+                <div class="inline-tip">
+                    💡 <strong>重叠率</strong>：标题与标签共享的单词比例越高，Etsy算法越容易理解产品相关性。
+                </div>
+            </div>
+
+            <!-- 广告占位 -->
+            <div class="ad-placeholder">
+                📢 <strong>赞助商推荐</strong> · <a href="#" style="color:#6b5f53;">Etsy广告智能投放工具</a> — 提升曝光率，点击了解 &nbsp;|&nbsp; <span style="opacity:0.6;">广告位</span>
+            </div>
+
+            <!-- 资源/联盟营销区 -->
+            <div class="affiliate-section">
+                <h3>📌 手工艺品SEO资源</h3>
+                <ul>
+                    <li><span>📘 《Etsy搜索算法指南》</span> <a href="#">免费下载</a></li>
+                    <li><span>🔎 关键词研究工具 (Etsy版)</span> <a href="#">试用</a></li>
+                    <li><span>🎨 标签优化模板 (Notion)</span> <a href="#">获取副本</a></li>
+                    <li><span>📈 排名追踪器 (14天免费)</span> <a href="#">了解更多</a></li>
+                </ul>
+                <div style="font-size:0.75rem; color:#8c7d6b; margin-top:8px;">部分链接为联盟链接，我们可能获得佣金。</div>
+            </div>
+
+            <!-- 隐私声明 -->
+            <div class="privacy-note">
+                🔒 隐私说明：为改进产品，我们可能会匿名统计事件（如点击分析）。不会收集个人凭证或追踪信息。 
+                <span style="opacity:0.7;">使用即表示同意。</span>
+            </div>
+        </div>
+        <div class="footer-meta">
+            Etsy产品标签SEO分析器 · 仅用于优化辅助，不保证排名结果。
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // 配置端点 (默认未设置)
+            window.ORGANISM_METRICS_ENDPOINT = window.ORGANISM_METRICS_ENDPOINT || undefined;
+
+            // 简易事件上报
+            function reportEvent(name, payload) {
+                if (typeof window.ORGANISM_METRICS_ENDPOINT === 'string' && window.ORGANISM_METRICS_ENDPOINT.length > 0) {
+                    try {
+                        const body = JSON.stringify({ event: name, payload: payload || {}, timestamp: Date.now() });
+                        // 使用 fetch 或 sendBeacon，静默上报
+                        if (navigator.sendBeacon) {
+                            navigator.sendBeacon(window.ORGANISM_METRICS_ENDPOINT, body);
+                        } else {
+                            fetch(window.ORGANISM_METRICS_ENDPOINT, {
+                                method: 'POST',
+                                body: body,
+                                keepalive: true,
+                                mode: 'no-cors' // 避免跨域问题
+                            }).catch(() => {});
+                        }
+                    } catch (e) {
+                        // 完全静默
+                    }
+                }
+            }
+
+            // DOM 元素
+            const titleInput = document.getElementById('productTitle');
+            const tagsTextarea = document.getElementById('productTags');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const resultDisplay = document.getElementById('resultDisplay');
+            const tagCountEl = document.getElementById('tagCount');
+            const titleWordsEl = document.getElementById('titleWords');
+            const overlapScoreEl = document.getElementById('overlapScore');
+            const avgTagLenEl = document.getElementById('avgTagLen');
+
+            // 默认示例数据
+            const defaultTitle = "Handmade Wool Beanie, Warm Winter Hat, Unisex Knit Cap";
+            const defaultTags = `wool beanie
+        winter hat
+        handmade knit
+        unisex cap
+        gift for him
+        cozy hat
+        organic wool
+        beanie for women
+        stocking stuffer
+        cold weather
+        knit cap
+        artisan hat
+        christmas gift`;
+
+            // 重置示例
+            function resetToExample() {
+                titleInput.value = defaultTitle;
+                tagsTextarea.value = defaultTags;
+                resultDisplay.innerText = "示例已加载，点击“分析SEO”查看报告。";
+                updateStats(defaultTitle, defaultTags);
+                reportEvent('reset_example', {});
+            }
+
+            // 清理标签文本：按行分割，去除空行和首尾空格，返回数组
+            function parseTags(text) {
+                return text.split(/\n/)
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0);
+            }
+
+            // 提取标题中的单词 (小写，去标点)
+            function getTitleWords(title) {
+                return title.toLowerCase()
+                    .replace(/[^\w\s]/g, ' ')
+                    .split(/\s+/)
+                    .filter(w => w.length > 0);
+            }
+
+            // 计算重叠率 (标题单词出现在标签中的比例)
+            function computeOverlap(titleWordsArray, tagWordsSet) {
+                if (titleWordsArray.length === 0) return 0;
+                let matchCount = 0;
+                for (let word of titleWordsArray) {
+                    if (tagWordsSet.has(word)) matchCount++;
+                }
+                return Math.round((matchCount / titleWordsArray.length) * 100);
+            }
+
+            // 更新统计数字
+            function updateStats(title, tagsText) {
+                const tags = parseTags(tagsText);
+                const titleWords = getTitleWords(title);
+                const tagCount = tags.length;
+
+                // 所有标签的单词集合 (用于重叠)
+                const tagWordsSet = new Set();
+                let totalTagWords = 0;
+                for (let tag of tags) {
+                    const words = tag.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+                    totalTagWords += words.length;
+                    for (let w of words) tagWordsSet.add(w);
+                }
+                const avgLen = tagCount > 0 ? (totalTagWords / tagCount) : 0;
+                const overlap = computeOverlap(titleWords, tagWordsSet);
+
+                tagCountEl.textContent = tagCount;
+                titleWordsEl.textContent = titleWords.length;
+                overlapScoreEl.textContent = overlap + '%';
+                avgTagLenEl.textContent = avgLen.toFixed(1);
+            }
+
+            // 核心分析逻辑
+            function performAnalysis() {
+                const title = titleInput.value.trim();
+                const rawTags = tagsTextarea.value;
+                const tags = parseTags(rawTags);
+
+                if (!title) {
+                    resultDisplay.innerText = "⚠️ 请填写产品标题。";
+                    updateStats('', '');
+                    return;
+                }
+                if (tags.length === 0) {
+                    resultDisplay.innerText = "⚠️ 请至少输入一个标签。";
+                    updateStats(title, '');
+                    return;
+                }
+
+                // 更新统计
+                updateStats(title, rawTags);
+
+                // 生成报告文本
+                let report = '';
+                const titleLower = title.toLowerCase();
+                const titleWords = getTitleWords(title);
+                const tagSet = new Set(tags.map(t => t.toLowerCase().trim()));
+
+                // 1. 检查标签数量
+                if (tags.length < 13) {
+                    report += `📌 当前标签数: ${tags.length}/13。考虑填满13个标签以最大化曝光。\n`;
+                } else if (tags.length === 13) {
+                    report += `✅ 标签数量完美 (13/13)。\n`;
+                } else {
+                    report += `⚠️ 标签超过13个 (${tags.length})，Etsy只使用前13个。请精简。\n`;
+                }
+
+                // 2. 标题长度建议
+                const titleWordCount = titleWords.length;
+                if (titleWordCount < 5) {
+                    report += `📝 标题词数较少 (${titleWordCount})，建议包含核心关键词，达到8-15个词。\n`;
+                } else if (titleWordCount <= 15) {
+                    report += `✅ 标题词数适中 (${titleWordCount})，覆盖良好。\n`;
+                } else {
+                    report += `⚠️ 标题较长 (${titleWordCount}词)，考虑精简，保持关键词密度。\n`;
+                }
+
+                // 3. 重叠分析
+                const tagWordsAll = new Set();
+                tags.forEach(tag => {
+                    tag.split(/\s+/).forEach(w => {
+                        if (w.length > 0) tagWordsAll.add(w.toLowerCase());
+                    });
+                });
+                const overlap = computeOverlap(titleWords, tagWordsAll);
+                if (overlap < 30) {
+                    report += `🔗 标题与标签重叠率仅 ${overlap}%。建议在标题中加入更多标签中的核心词。\n`;
+                } else if (overlap < 60) {
+                    report += `🔗 标题与标签重叠率 ${overlap}%，良好，可继续优化至60%以上。\n`;
+                } else {
+                    report += `🔗 标题与标签重叠率 ${overlap}%，相关性很强。\n`;
+                }
+
+                // 4. 标签质量：检查是否包含常见无意义词，以及标签长度
+                const weakWords = ['gift', 'present', 'nice', 'good', 'best', 'great', 'love', 'cute', 'beautiful', 'perfect', 'adorable', 'awesome', 'amazing', 'gorgeous', 'lovely', 'pretty', 'sweet', 'wonderful', 'fantastic', 'fabulous', 'stunning', 'incredible', 'super', 'very', 'really', 'so', 'for', 'and', 'the', 'a', 'an'];
+                let weakCount = 0;
+                let longTagCount = 0;
+                let singleWordCount = 0;
+                tags.forEach(tag => {
+                    const words = tag.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+                    if (words.length === 1) singleWordCount++;
+                    if (words.length > 4) longTagCount++;
+                    // 检查是否整个标签都是弱词 (或者大部分)
+                    const weakRatio = words.filter(w => weakWords.includes(w)).length / words.length;
+                    if (weakRatio > 0.6 && words.length > 1) weakCount++;
+                });
+                if (singleWordCount > 3) {
+                    report += `🔎 有 ${singleWordCount} 个单字标签，建议组合成长尾词 (2-3个词)。\n`;
+                }
+                if (longTagCount > 2) {
+                    report += `📏 有 ${longTagCount} 个标签超过4个词，考虑精简以保持精准。\n`;
+                }
+                if (weakCount > 0) {
+                    report += `⚡ ${weakCount} 个标签包含较多通用词 (如"gift")，建议加入具体属性 (如"birthday gift for dad")。\n`;
+                }
+
+                // 5. 检查重复或相似标签
+                const lowerTags = tags.map(t => t.toLowerCase().trim());
+                const uniqueTags = new Set(lowerTags);
+                if (uniqueTags.size < tags.length) {
+                    report += `🔁 发现重复或极其相似的标签，请去重。\n`;
+                }
+
+                // 6. 检查标题中是否包含未出现在任何标签中的单词 (忽略常用词)
+                const titleWordSet = new Set(titleWords);
+                const missingFromTags = [];
+                titleWordSet.forEach(word => {
+                    if (word.length < 3) return; // 忽略太短的词
+                    if (!tagWordsAll.has(word)) {
+                        missingFromTags.push(word);
+                    }
+                });
+                if (missingFromTags.length > 0) {
+                    report += `🔤 标题中的这些词未出现在标签中: "${missingFromTags.join(', ')}"。考虑加入对应标签。\n`;
+                } else {
+                    report += `✅ 标题中所有关键词都已覆盖在标签中。\n`;
+                }
+
+                // 最终建议
+                report += `\n💡 优化建议：确保标签和标题紧密相关，使用买家常用的搜索词。定期分析竞争对手标签。`;
+
+                resultDisplay.innerText = report;
+                reportEvent('analysis_complete', { tagCount: tags.length, titleWords: titleWordCount, overlap: overlap });
+            }
+
+            // 绑定事件
+            analyzeBtn.addEventListener('click', function() {
+                performAnalysis();
+                reportEvent('click_analyze', {});
+            });
+
+            clearBtn.addEventListener('click', function() {
+                resetToExample();
+                reportEvent('click_reset', {});
+            });
+
+            // 页面加载时自动显示示例统计
+            window.addEventListener('DOMContentLoaded', function() {
+                // 如果输入框为空，填入示例
+                if (!titleInput.value.trim()) {
+                    titleInput.value = defaultTitle;
+                    tagsTextarea.value = defaultTags;
+                }
+                updateStats(titleInput.value, tagsTextarea.value);
+                resultDisplay.innerText = "点击“分析SEO”获取标签和标题的优化建议。";
+                reportEvent('page_load', {});
+            });
+
+            // 暴露 reportEvent 到全局 (已经挂载)
+            window.reportEvent = reportEvent;
+
+            // 额外：输入时实时更新统计 (可选)
+            titleInput.addEventListener('input', function() {
+                updateStats(titleInput.value, tagsTextarea.value);
+            });
+            tagsTextarea.addEventListener('input', function() {
+                updateStats(titleInput.value, tagsTextarea.value);
+            });
+
+        })();
+    </script>
+</body>
+</html>
